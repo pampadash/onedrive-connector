@@ -1,6 +1,6 @@
 {
   "name": "onedrive-connector",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "private": true,
   "description": "Servidor MCP para OneDrive Personal usando Microsoft Graph e OAuth 2.0.",
   "type": "module",

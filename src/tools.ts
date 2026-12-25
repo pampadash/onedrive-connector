@@ -11,7 +11,7 @@ function confirmed(value: boolean) {
 }
 
 export function createMcpServer() {
-  const server = new McpServer({ name: 'onedrive-connector', version: '0.2.0' });
+  const server = new McpServer({ name: 'onedrive-connector', version: '0.2.1' });
 
   server.registerTool('search_files', {
     description: 'Pesquisa arquivos e pastas no OneDrive pessoal pelo nome ou conteúdo indexado.',
