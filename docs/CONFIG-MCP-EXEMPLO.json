@@ -1,0 +1,17 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/mcp.schema.json",
+  "mcpServers": {
+    "onedrive-personal": {
+      "type": "streamable-http",
+      "url": "PREENCHER_APOS_DEPLOY_COM_ENDPOINT_HTTPS_VERIFICADO",
+      "extensions": {
+        "com.openai": {
+          "auth": {
+            "type": "api_key",
+            "headerScheme": "bearer"
+          }
+        }
+      }
+    }
+  }
+}
