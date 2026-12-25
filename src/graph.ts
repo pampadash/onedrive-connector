@@ -9,6 +9,14 @@ export type GraphItem = {
   lastModifiedDateTime?: string; eTag?: string; parentReference?: { path?: string };
 };
 
+export function decodeBase64(contentBase64: string): Buffer {
+  const validBase64 = /^(?:[A-Za-z0-9+/]{4})*(?:[A-Za-z0-9+/]{2}==|[A-Za-z0-9+/]{3}=)?$/;
+  if (!validBase64.test(contentBase64)) throw new Error('Conteúdo base64 inválido.');
+  const bytes = Buffer.from(contentBase64, 'base64');
+  if (bytes.toString('base64') !== contentBase64) throw new Error('Conteúdo base64 inválido.');
+  return bytes;
+}
+
 export async function graph<T>(path: string, init: RequestInit = {}): Promise<T> {
   const token = await getGraphAccessToken();
   const response = await fetch(`${GRAPH}${path}`, {
@@ -44,9 +52,17 @@ export async function readFile(itemId: string) {
   const response = await fetch(`${GRAPH}/me/drive/items/${encodeURIComponent(itemId)}/content`, { headers: { Authorization: `Bearer ${token}` }, redirect: 'follow' });
   if (!response.ok) throw new Error(`Falha ao baixar arquivo: HTTP ${response.status}`);
   const bytes = Buffer.from(await response.arrayBuffer());
+  if (bytes.length > config.MAX_UPLOAD_BYTES) throw new Error(`Arquivo excede o limite de leitura de ${config.MAX_UPLOAD_BYTES} bytes.`);
   const mime = response.headers.get('content-type') ?? metadata.file?.mimeType ?? 'application/octet-stream';
   const isText = mime.startsWith('text/') || /json|xml|javascript|csv/.test(mime);
-  return { metadata, mimeType: mime, size: bytes.length, content: isText ? bytes.toString('utf8').slice(0, 200_000) : undefined, base64: isText ? undefined : bytes.toString('base64') };
+  return {
+    metadata,
+    mimeType: mime,
+    size: bytes.length,
+    truncated: isText && bytes.length > 200_000,
+    content: isText ? bytes.toString('utf8').slice(0, 200_000) : undefined,
+    base64: isText ? undefined : bytes.toString('base64')
+  };
 }
 
 export async function createFolder(name: string, parentId?: string) {
@@ -56,7 +72,8 @@ export async function createFolder(name: string, parentId?: string) {
 
 export async function uploadFile(name: string, contentBase64: string, parentId?: string) {
   const parent = parentId ? `/me/drive/items/${encodeURIComponent(parentId)}` : '/me/drive/root';
-  const bytes = Buffer.from(contentBase64, 'base64');
+  const bytes = decodeBase64(contentBase64);
+  if (bytes.length > config.MAX_UPLOAD_BYTES) throw new Error(`Arquivo excede o limite de envio de ${config.MAX_UPLOAD_BYTES} bytes.`);
   const token = await getGraphAccessToken();
   const response = await fetch(`${GRAPH}${parent}:/${encodeURIComponent(name)}:/content`, { method: 'PUT', headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/octet-stream' }, body: bytes });
   if (!response.ok) throw new Error(`Falha no envio: HTTP ${response.status} ${(await response.text()).slice(0, 800)}`);
@@ -64,7 +81,7 @@ export async function uploadFile(name: string, contentBase64: string, parentId?:
 }
 
 export async function updateFile(itemId: string, contentBase64: string, expectedETag: string) {
-  const bytes = Buffer.from(contentBase64, 'base64');
+  const bytes = decodeBase64(contentBase64);
   if (bytes.length > config.MAX_UPLOAD_BYTES) throw new Error(`Arquivo excede o limite de atualização de ${config.MAX_UPLOAD_BYTES} bytes.`);
   const current = await graph<GraphItem>(`/me/drive/items/${encodeURIComponent(itemId)}?$select=id,eTag,size`);
   if (!current.eTag || current.eTag !== expectedETag) throw new Error('Conflito: o arquivo mudou desde a leitura. Releia antes de tentar atualizar.');
