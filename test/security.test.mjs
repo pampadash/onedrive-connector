@@ -44,3 +44,17 @@ test('ações de risco continuam exigindo confirmação explícita', async () =>
   assert.match(tools, /'update_file'/);
   assert.match(tools, /'move_item'/);
 });
+
+test('configuração usa o runtime de ambiente da Netlify com fallback local', async () => {
+  const source = await read('src/config.ts');
+  assert.match(source, /Netlify\?\.env\?\.get/);
+  assert.match(source, /return process\.env\[name\]/);
+});
+
+test('transferências respeitam limite real e rejeitam base64 inválido', async () => {
+  const graph = await read('src/graph.ts');
+  const env = await read('.env.example');
+  assert.match(graph, /validBase64/);
+  assert.match(graph, /bytes\.length > config\.MAX_UPLOAD_BYTES/);
+  assert.match(env, /MAX_UPLOAD_BYTES=4194304/);
+});
