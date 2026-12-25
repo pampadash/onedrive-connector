@@ -1,0 +1,27 @@
+{
+  "name": "onedrive-connector",
+  "version": "0.2.0",
+  "private": true,
+  "description": "Servidor MCP para OneDrive Personal usando Microsoft Graph e OAuth 2.0.",
+  "type": "module",
+  "scripts": {
+    "dev": "netlify dev",
+    "build": "tsc -p tsconfig.json",
+    "test": "node --test"
+  },
+  "engines": {
+    "node": ">=20.11"
+  },
+  "dependencies": {
+    "@azure/msal-node": "^3.7.3",
+    "@modelcontextprotocol/sdk": "^1.32.3",
+    "zod": "^3.25.76",
+    "@netlify/blobs": "^8.1.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.15.30",
+    "tsx": "^4.20.3",
+    "typescript": "^5.8.3",
+    "netlify-cli": "^23.0.0"
+  }
+}
