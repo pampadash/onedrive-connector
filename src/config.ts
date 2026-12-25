@@ -10,7 +10,7 @@ const schema = z.object({
   MICROSOFT_REDIRECT_URI: z.string().url(),
   TOKEN_CACHE_ENCRYPTION_KEY: z.string().regex(/^[a-fA-F0-9]{64}$/),
   TOKEN_CACHE_PATH: z.string().default('.data/msal-cache.enc'),
-  MAX_UPLOAD_BYTES: z.coerce.number().int().positive().default(4 * 1024 * 1024)
+  MAX_UPLOAD_BYTES: z.coerce.number().int().positive().transform(value => Math.min(value, 4 * 1024 * 1024)).default(4 * 1024 * 1024)
 });
 
 type NetlifyRuntimeGlobal = typeof globalThis & {
