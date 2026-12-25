@@ -57,4 +57,6 @@ test('transferências respeitam limite real e rejeitam base64 inválido', async 
   assert.match(graph, /validBase64/);
   assert.match(graph, /bytes\.length > config\.MAX_UPLOAD_BYTES/);
   assert.match(env, /MAX_UPLOAD_BYTES=4194304/);
+  const config = await read('src/config.ts');
+  assert.match(config, /Math\.min\(value, 4 \* 1024 \* 1024\)/);
 });
