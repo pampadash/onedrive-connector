@@ -9,10 +9,10 @@ export type GraphItem = {
   lastModifiedDateTime?: string; eTag?: string; parentReference?: { path?: string };
 };
 
-export function decodeBase64(contentBase64: string): Buffer {
+export function decodeBase64(contentBase64: string): Buffer<ArrayBuffer> {
   const validBase64 = /^(?:[A-Za-z0-9+/]{4})*(?:[A-Za-z0-9+/]{2}==|[A-Za-z0-9+/]{3}=)?$/;
   if (!validBase64.test(contentBase64)) throw new Error('Conteúdo base64 inválido.');
-  const bytes = Buffer.from(contentBase64, 'base64');
+  const bytes = Buffer.from(contentBase64, 'base64') as Buffer<ArrayBuffer>;
   if (bytes.toString('base64') !== contentBase64) throw new Error('Conteúdo base64 inválido.');
   return bytes;
 }

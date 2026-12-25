@@ -6,6 +6,8 @@
 - Valida base64 estritamente antes de enviar arquivos.
 - Confere o tamanho efetivo do arquivo baixado, além dos metadados do Graph.
 - Indica quando o conteúdo textual retornado foi truncado.
+- Inicializa Netlify Blobs sob demanda e reconhece `SITE_ID` no runtime das Functions.
+- Corrige a tipagem do buffer binário para compatibilidade com `RequestInit`.
 - Atualiza documentação para refletir o deploy real e os limites da plataforma.
 
 ## 0.2.0
