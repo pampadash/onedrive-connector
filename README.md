@@ -1,8 +1,8 @@
 # OneDrive Connector
 
-Servidor MCP privado para **OneDrive Personal**, com Microsoft Graph e OAuth 2.0 delegado. Arquitetura 0.2.0: Netlify Functions + Netlify Blobs.
+Servidor MCP privado para **OneDrive Personal**, com Microsoft Graph e OAuth 2.0 delegado. Arquitetura 0.2.1: Netlify Functions + Netlify Blobs.
 
-**Estado:** código adaptado para implantação no Netlify; ainda não publicado nem conectado ao ChatGPT. A implantação depende de acesso autenticado à conta Netlify e de credenciais criadas no Microsoft Entra.
+**Estado:** repositório conectado ao Netlify e deploy de produção publicado. As variáveis de ambiente já foram cadastradas; o registro OAuth Microsoft e a validação de ponta a ponta com Graph ainda estão pendentes.
 
 ## Arquitetura
 
@@ -21,7 +21,7 @@ Servidor MCP privado para **OneDrive Personal**, com Microsoft Graph e OAuth 2.0
 
 ## Limites e ressalvas
 
-- Upload/leitura: 10 MiB por padrão; texto retornado até 200 KB; binários em base64.
+- Upload/leitura: 4 MiB por padrão. O limite deixa margem para o teto de 6 MB de payload buffered da Netlify, considerando JSON e expansão base64. Texto retornado até 200 KB, com indicador de truncamento; binários em base64.
 - `list_folder` retorna até 100 itens da primeira página.
 - OAuth usa uma conta pessoal Microsoft por instalação.
 - O cache é criptografado, mas Netlify Blobs é armazenamento chave/valor, não banco transacional. O fluxo de estado OAuth remove o estado após leitura; callbacks concorrentes devem ser considerados uma limitação residual.
@@ -31,13 +31,14 @@ Servidor MCP privado para **OneDrive Personal**, com Microsoft Graph e OAuth 2.0
 
 ## Configuração no Netlify
 
-1. Crie um site/projeto Netlify a partir deste repositório ou envie o diretório pelo fluxo autenticado do Netlify.
-2. Configure as variáveis secretas listadas em `.env.example` nas variáveis de ambiente do site. Não as adicione ao repositório.
-3. No Microsoft Entra, registre um aplicativo com suporte a **Personal Microsoft accounts only**, adicione plataforma Web e o redirect URI exato `https://SEU-SITE.netlify.app/auth/callback`.
+1. O projeto está publicado em `https://onedrive-connector.netlify.app/`, conectado ao repositório GitHub.
+2. Configure as variáveis de `.env.example` nas variáveis de ambiente do projeto, com escopo **Functions** e contexto **Production**. Nunca as adicione ao repositório.
+3. No Microsoft Entra, registre um aplicativo com suporte a **Personal Microsoft accounts only**, adicione plataforma Web e o redirect URI exato `https://onedrive-connector.netlify.app/auth/callback`.
 4. Adicione permissões delegadas `User.Read` e `Files.ReadWrite`. O escopo `offline_access` é solicitado no fluxo OAuth.
 5. Preencha `MICROSOFT_CLIENT_ID`, `MICROSOFT_CLIENT_SECRET`, `MCP_ACCESS_TOKEN`, `SETUP_USERNAME`, `SETUP_PASSWORD` e `TOKEN_CACHE_ENCRYPTION_KEY` diretamente nos secrets do Netlify.
-6. Faça deploy. Abra `/auth/login` no navegador; autentique com as credenciais Basic de setup e depois entre na conta Microsoft pessoal para conceder consentimento.
-7. Verifique `/health` e teste `/mcp` com MCP Inspector, usando Bearer token e cabeçalho `Accept: application/json, text/event-stream`.
+6. Após qualquer alteração nas variáveis, faça um novo deploy para que os valores passem a valer nas Functions.
+7. Abra `/auth/login` no navegador; autentique com as credenciais Basic de setup e depois entre na conta Microsoft pessoal para conceder consentimento.
+8. Verifique `/health` e teste `/mcp` com MCP Inspector, usando Bearer token e cabeçalho `Accept: application/json, text/event-stream`.
 
 Geração de segredos (Node.js):
 
